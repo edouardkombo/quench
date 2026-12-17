@@ -202,7 +202,7 @@ def render(plan: Plan) -> str:
         lines.append(f"trainable           {plan.trainable_params / 1e6:.2f} M  ({share:.2%})")
     lines += [
         f"weights             {plan.weight_bytes * gib:6.2f} GiB",
-        f"trainable state     {plan.trainable_state_bytes * gib:6.2f} GiB  (weights + grads + Adam)",
+        f"trainable state     {plan.trainable_state_bytes * gib:6.2f} GiB  (grads + Adam; adapters add fp32 weights)",
     ]
     if plan.reference_bytes:
         lines.append(f"reference model     {plan.reference_bytes * gib:6.2f} GiB")
