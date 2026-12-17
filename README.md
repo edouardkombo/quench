@@ -5,7 +5,7 @@ Quench tells you, in seconds and before you rent a GPU, whether a fine-tuning ru
 SFT · DPO · ORPO · KTO · GRPO &nbsp;|&nbsp; LoRA · QLoRA · DoRA · prefix / prompt tuning &nbsp;|&nbsp; verifiable rewards</p>
 
 ```bash
-pip install quench-llm
+git clone https://github.com/edouardkombo/quench && cd quench && pip install -e .
 quench check examples/gsm8k_grpo.yaml     # validate everything, preview the data, no GPU needed
 quench train examples/gsm8k_grpo.yaml     # train
 ```
@@ -90,11 +90,14 @@ Quench is built around one rule: **a bad run should die in the first second, wit
 ### 1. Install
 
 ```bash
-pip install quench-llm              # core
-pip install "quench-llm[qlora]"     # 4-bit QLoRA (needs a CUDA GPU)
-pip install "quench-llm[math]"      # optional symbolic answer checking
+git clone https://github.com/edouardkombo/quench && cd quench
+pip install -e .                    # core
+pip install -e ".[qlora]"           # 4-bit QLoRA (needs a CUDA GPU)
+pip install -e ".[math]"            # optional symbolic answer checking
 quench doctor                       # what Quench sees: GPU, bf16, library versions
 ```
+
+The project is installed from source. The plain name `quench` is already taken on PyPI by an unrelated project, so a future release would be published as `quench-llm`. The import name and the command stay `quench` either way.
 
 Linux with an NVIDIA GPU is the primary target. Install the CUDA build of PyTorch first if `pip` would otherwise pull a CPU wheel, then install Quench. macOS and Windows work for `quench check` and CPU experiments; QLoRA needs Linux or WSL2.
 

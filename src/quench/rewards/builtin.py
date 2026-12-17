@@ -54,7 +54,9 @@ def answer_correctness(column: str = "answer", use_math_verify: bool = False) ->
 
 def _math_verifier() -> Callable[[str, str], bool]:
     if importlib.util.find_spec("math_verify") is None:
-        raise RewardError("use_math_verify=true needs `pip install quench-llm[math]`")
+        raise RewardError(
+            "use_math_verify=true needs the 'math' extra: pip install 'math-verify>=0.5'"
+        )
     from math_verify import parse, verify
 
     def check(guess: str, truth: str) -> bool:
