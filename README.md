@@ -5,7 +5,9 @@ Quench tells you, in seconds and before you rent a GPU, whether a fine-tuning ru
 SFT · DPO · ORPO · KTO · GRPO &nbsp;|&nbsp; LoRA · QLoRA · DoRA · prefix / prompt tuning &nbsp;|&nbsp; verifiable rewards</p>
 
 ```bash
-git clone https://github.com/edouardkombo/quench && cd quench && pip install -e .
+git clone https://github.com/edouardkombo/quench && cd quench
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
 quench check examples/gsm8k_grpo.yaml     # validate everything, preview the data, no GPU needed
 quench train examples/gsm8k_grpo.yaml     # train
 ```
@@ -89,13 +91,30 @@ Quench is built around one rule: **a bad run should die in the first second, wit
 
 ### 1. Install
 
+Quench needs **Python 3.10 or newer**. Always install it into a virtual environment: recent Debian and Ubuntu releases refuse system-wide `pip install` with an `externally-managed-environment` error, and a venv also keeps PyTorch and TRL versions from clashing with your other projects.
+
 ```bash
 git clone https://github.com/edouardkombo/quench && cd quench
-pip install -e .                    # core
-pip install -e ".[qlora]"           # 4-bit QLoRA (needs a CUDA GPU)
-pip install -e ".[math]"            # optional symbolic answer checking
-quench doctor                       # what Quench sees: GPU, bf16, library versions
+
+# 1. create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+
+# 2. install PyTorch for your GPU first (pick the command for your CUDA version at pytorch.org)
+pip install torch --index-url https://download.pytorch.org/whl/cu124
+
+# 3. install Quench
+pip install -e .                     # core
+pip install -e ".[qlora]"            # 4-bit QLoRA (needs a CUDA GPU)
+pip install -e ".[math]"             # optional symbolic answer checking
+
+quench doctor                        # what Quench sees: GPU, bf16, library versions
 ```
+
+If `python3 -m venv` fails with `ensurepip is not available`, install the venv package first: `sudo apt install python3-venv`. Re-activate the environment (`source .venv/bin/activate`) in every new terminal before running `quench`.
+
+Prefer [uv](https://docs.astral.sh/uv/)? `uv venv && source .venv/bin/activate && uv pip install -e .` does the same.
 
 The project is installed from source. The plain name `quench` is already taken on PyPI by an unrelated project, so a future release would be published as `quench-llm`. The import name and the command stay `quench` either way.
 
