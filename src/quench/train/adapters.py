@@ -47,7 +47,8 @@ def quantization_config(adapter: AdapterConfig, compute_dtype: torch.dtype) -> A
         import bitsandbytes  # noqa: F401
     except ImportError as exc:
         raise SetupError("qlora needs bitsandbytes: pip install 'bitsandbytes>=0.43'") from exc
-    return BitsAndBytesConfig(
+    bnb_config: Any = BitsAndBytesConfig
+    return bnb_config(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
         bnb_4bit_use_double_quant=True,

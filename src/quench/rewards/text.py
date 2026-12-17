@@ -10,8 +10,10 @@ def completion_text(completion: Any) -> str:
         return completion
     if isinstance(completion, list) and completion:
         last = completion[-1]
-        if isinstance(last, dict) and isinstance(last.get("content"), str):
-            return last["content"]
+        if isinstance(last, dict):
+            content = last.get("content")
+            if isinstance(content, str):
+                return content
     raise RewardError(f"cannot read a completion of type {type(completion).__name__}")
 
 

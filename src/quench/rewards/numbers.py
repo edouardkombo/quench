@@ -15,15 +15,15 @@ def extract_answer(text: str, *, allow_hash: bool = True, allow_boxed: bool = Tr
     """Return the last explicit answer in ``text``, preferring ``<answer>`` tags."""
     tagged = _ANSWER_TAG.findall(text)
     if tagged:
-        return tagged[-1].strip()
+        return str(tagged[-1]).strip()
     if allow_boxed:
         boxed = _BOXED.findall(text)
         if boxed:
-            return boxed[-1].strip()
+            return str(boxed[-1]).strip()
     if allow_hash:
         hashed = _HASH_ANSWER.findall(text)
         if hashed:
-            return hashed[-1].strip()
+            return str(hashed[-1]).strip()
     return None
 
 

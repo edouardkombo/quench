@@ -13,8 +13,8 @@ from quench.errors import ConfigError, PlanError, QuenchError, SetupError
 
 
 def _with_config(
-    sub: argparse._SubParsersAction, name: str, help_text: str
-) -> argparse.ArgumentParser:  # type: ignore[type-arg]
+    sub: argparse._SubParsersAction[argparse.ArgumentParser], name: str, help_text: str
+) -> argparse.ArgumentParser:
     p = sub.add_parser(name, help=help_text)
     p.add_argument("config")
     p.add_argument("--set", dest="overrides", action="append", default=[], metavar="KEY=VALUE")

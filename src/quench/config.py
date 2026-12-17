@@ -110,12 +110,13 @@ def load_config(path: str | os.PathLike[str], overrides: list[str] | None = None
 
 
 def from_dict(raw: dict[str, Any]) -> RunConfig:
-    cfg = _build(RunConfig, raw, "")
+    cfg: RunConfig = _build(RunConfig, raw, "")
     return cfg.validate()
 
 
 def to_dict(cfg: RunConfig) -> dict[str, Any]:
-    return _dump(cfg)
+    dumped: dict[str, Any] = _dump(cfg)
+    return dumped
 
 
 def _dump(obj: Any) -> Any:

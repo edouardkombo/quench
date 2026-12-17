@@ -242,10 +242,12 @@ Weights in the config become TRL `reward_weights`. Write your own in four lines:
 ```python
 from quench import rewards
 
+
 @rewards.register("contains_citation")
 def contains_citation():
     def fn(prompts, completions, **kwargs):
         return [float("[1]" in c[-1]["content"]) for c in completions]
+
     fn.__name__ = "contains_citation"
     return fn
 ```

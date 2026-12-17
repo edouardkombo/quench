@@ -38,7 +38,8 @@ def seed_everything(seed: int) -> None:
 
 
 def load_tokenizer(cfg: RunConfig) -> PreTrainedTokenizerBase:
-    tok = AutoTokenizer.from_pretrained(
+    loader: Any = AutoTokenizer
+    tok: PreTrainedTokenizerBase = loader.from_pretrained(
         cfg.model.name, trust_remote_code=cfg.model.trust_remote_code
     )
     if tok.pad_token is None:
@@ -153,7 +154,7 @@ def build_trainer(cfg: RunConfig) -> Any:
         "eval_dataset": eval_ds,
         "peft_config": adapters.build_peft_config(cfg.adapter),
     }
-    params = inspect.signature(trainer_cls.__init__).parameters
+    params = inspect.signature(trainer_cls).parameters
     kwargs["processing_class" if "processing_class" in params else "tokenizer"] = tokenizer
     if cfg.method == "grpo":
         fns, _ = reward_registry.build_all(cfg.rewards)
@@ -178,7 +179,7 @@ def run(cfg: RunConfig) -> Path:
 
 
 def _write_manifest(cfg: RunConfig, out: Path) -> None:
-    versions = {}
+    versions: dict[str, str | None] = {}
     for pkg in ("quench-llm", "torch", "transformers", "trl", "peft", "datasets"):
         try:
             versions[pkg] = importlib.metadata.version(pkg)

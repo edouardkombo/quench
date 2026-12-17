@@ -66,7 +66,7 @@ def get(name: str) -> DatasetSpec:
 
 def _pair(
     template: PromptTemplate, user_fields: Callable[[Row], Row], answer: Callable[[Row], str]
-):
+) -> Callable[[Row], Row]:
     def fmt(row: Row) -> Row:
         return {
             "prompt": template.render(user_fields(row)),

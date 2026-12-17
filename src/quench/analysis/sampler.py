@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 import torch
 
 from quench.analysis.learnability import Sampler
@@ -13,7 +15,7 @@ def hf_sampler(cfg: RunConfig, temperature: float = 1.0, batch_prompts: int = 4)
     prec = precision.resolve(cfg.model.precision)
     tokenizer = builder.load_tokenizer(cfg)
     tokenizer.padding_side = "left"
-    model = builder.load_model(cfg, prec)
+    model: Any = builder.load_model(cfg, prec)
     if torch.cuda.is_available() and cfg.adapter.type != "qlora":
         model = model.to("cuda")
     model.eval()
