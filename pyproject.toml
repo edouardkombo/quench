@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quench-llm"
+version = "0.1.0"
+description = "One validated config to SFT, DPO, ORPO, KTO and GRPO any open LLM, with verifiable rewards and a CPU-tested core."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+keywords = ["llm", "fine-tuning", "grpo", "dpo", "lora", "rlhf", "trl"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Developers",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "pyyaml>=6",
+  "torch>=2.4",
+  "transformers>=4.56",
+  "datasets>=3",
+  "peft>=0.14",
+  "trl>=0.25.1",
+]
+
+[project.optional-dependencies]
+qlora = ["bitsandbytes>=0.43"]
+math = ["math-verify>=0.5"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-PyYAML"]
+
+[project.scripts]
+quench = "quench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RET", "PL", "N"]
+ignore = ["PLR2004", "PLR0913", "PLR0917", "PLR0912", "PLR0911", "PLC0415", "N812", "E501", "SIM108"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+files = ["src/quench"]

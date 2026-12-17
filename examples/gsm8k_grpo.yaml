@@ -1,0 +1,36 @@
+method: grpo
+
+model:
+  name: Qwen/Qwen2.5-1.5B-Instruct
+  max_seq_length: 1024
+
+adapter:
+  type: lora
+  r: 16
+  alpha: 32
+
+data:
+  dataset: gsm8k
+  max_samples: 4000
+
+rewards:
+  - name: answer_correctness
+    weight: 2.0
+  - name: reasoning_tags
+    weight: 0.5
+  - name: step_format
+    weight: 0.25
+  - name: length_cap
+    weight: 0.25
+    params: {max_chars: 1800}
+
+train:
+  output_dir: outputs/gsm8k-grpo
+  learning_rate: 5.0e-6
+  batch_size: 2
+  grad_accum: 4
+  num_generations: 8
+  max_prompt_length: 384
+  max_completion_length: 512
+  epochs: 1
+  logging_steps: 5

@@ -1,0 +1,16 @@
+Quench includes adapted portions of third-party open-source software, used under
+their licenses. Their copyright notices are reproduced here as those licenses require.
+
+llm-finetuning
+  Copyright (c) 2025 AVNLP
+  MIT License
+
+learning_RL
+  Copyright (c) 2026 amirarsalan90
+  MIT License
+
+ms-swift
+  Copyright (c) ModelScope Contributors
+  Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+The MIT License text above in LICENSE applies to those MIT-licensed portions as well.

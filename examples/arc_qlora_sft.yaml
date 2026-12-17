@@ -1,0 +1,23 @@
+method: sft
+
+model:
+  name: meta-llama/Llama-3.2-3B-Instruct
+  max_seq_length: 1024
+
+adapter:
+  type: qlora
+  r: 16
+  alpha: 32
+
+data:
+  dataset: arc
+  eval_split: validation
+  max_eval_samples: 200
+
+train:
+  output_dir: outputs/arc-qlora
+  learning_rate: 2.0e-4
+  batch_size: 4
+  grad_accum: 4
+  epochs: 3
+  eval_strategy: epoch
