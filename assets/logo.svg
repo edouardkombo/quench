@@ -14,5 +14,5 @@
   <path d="M100 100 L134 134" fill="none" stroke="url(#heat)" stroke-width="16" stroke-linecap="round"/>
   <path d="M78 50 C78 50 60 72 60 85 a18 18 0 0 0 36 0 C96 72 78 50 78 50 Z" fill="#2563EB"/>
   <path d="M70 84 a8 8 0 0 0 8 8" fill="none" stroke="#BFDBFE" stroke-width="3.5" stroke-linecap="round"/>
-  <text class="word" x="170" y="104" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="78" font-weight="700" letter-spacing="-2">quench</text>
+  <text class="word" x="170" y="104" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="78" font-weight="700" letter-spacing="-2">Quench</text>
 </svg>
