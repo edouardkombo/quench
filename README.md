@@ -101,18 +101,46 @@ python3 -m venv .venv
 source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 
-# 2. install PyTorch for your GPU first (pick the command for your CUDA version at pytorch.org)
-pip install torch --index-url https://download.pytorch.org/whl/cu124
+# 2. install Quench: the preflight tools only (a few MB, no PyTorch)
+pip install -e .
+quench plan examples/gsm8k_grpo.yaml --gpu-gib 24     # also: audit, rewards, datasets, doctor
 
-# 3. install Quench
-pip install -e .                     # core
-pip install -e ".[qlora]"            # 4-bit QLoRA (needs a CUDA GPU)
-pip install -e ".[math]"             # optional symbolic answer checking
+# 3. when you want to train: add the training stack (several GB)
+pip install torch --index-url https://download.pytorch.org/whl/cu124   # match your CUDA version at pytorch.org
+pip install -e ".[train]"
+pip install -e ".[qlora]"            # optional: 4-bit QLoRA (needs a CUDA GPU)
+pip install -e ".[math]"             # optional: symbolic answer checking
 
 quench doctor                        # what Quench sees: GPU, bf16, library versions
 ```
 
+The `train` extra pins TRL to the 0.25 series and transformers to the 4.x series, the versions Quench's trainer layer was written and tested against. TRL 0.25 does not work with transformers 5. Newer TRL majors change trainer arguments; Quench will refuse to start with a clear message rather than fail mid-run, but they are not supported yet.
+
+The split is deliberate: `plan`, `audit`, `rewards` and `datasets` need nothing heavy, so you can vet a run on a laptop or a small server before installing PyTorch anywhere. `check`, `probe`, `preflight` (its trainer check) and `train` need the training stack and tell you so if it is missing.
+
+**`Disk quota exceeded` during install?** The full CUDA build of PyTorch plus its libraries is several GB, and pip also keeps a download cache and unpacks into `/tmp`. Check `df -h . ~ /tmp` and `quota -s`, then either free space or point everything at a bigger disk:
+
+```bash
+export TMPDIR=/path/with/space/tmp PIP_CACHE_DIR=/path/with/space/pip-cache HF_HOME=/path/with/space/hf
+python3 -m venv /path/with/space/quench-venv && source /path/with/space/quench-venv/bin/activate
+pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu   # ~200 MB, CPU only
+```
+
+Model weights are large too: `HF_HOME` is where Hugging Face stores them. A machine without a GPU can run every preflight command; it cannot realistically train beyond tiny models.
+
 If `python3 -m venv` fails with `ensurepip is not available`, install the venv package first: `sudo apt install python3-venv`. Re-activate the environment (`source .venv/bin/activate`) in every new terminal before running `quench`.
+
+**`quench: command not found`?** The install did not finish, or the venv is not active. Check in this order:
+
+```bash
+python3 --version                    # must be 3.10 or newer; Ubuntu 20.04 ships 3.8
+which python pip                     # both must point inside .venv/
+pip install -e .                     # read the end of the output: any "ERROR" means it failed
+pip show quench-llm                  # prints the package if it is installed
+python -m quench rewards             # works even when the `quench` command is not on your PATH
+```
+
+If Python is too old, install a newer one (for example `sudo apt install python3.11 python3.11-venv`) and create the venv with `python3.11 -m venv .venv`. Delete a broken `.venv` first with `rm -rf .venv`.
 
 Prefer [uv](https://docs.astral.sh/uv/)? `uv venv && source .venv/bin/activate && uv pip install -e .` does the same.
 
@@ -285,7 +313,7 @@ src/quench/
 ## Testing
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[train,dev]"
 pytest
 ```
 

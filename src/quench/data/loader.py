@@ -1,13 +1,20 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
-
-from datasets import Dataset, load_dataset
+from typing import TYPE_CHECKING, Any
 
 from quench.config import RunConfig
 from quench.data import registry
 from quench.errors import DataError
+
+if TYPE_CHECKING:
+    from datasets import Dataset
+
+
+def load_dataset(*args: Any, **kwargs: Any) -> Dataset:
+    from datasets import load_dataset as _load
+
+    return _load(*args, **kwargs)
 
 
 def load_splits(cfg: RunConfig) -> tuple[Dataset, Dataset | None]:

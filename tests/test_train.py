@@ -6,7 +6,6 @@ import torch
 from quench.config import from_dict
 from quench.errors import ConfigError, DataError, SetupError
 from quench.train import builder, precision, run, training_arguments
-from tests.conftest import msg, write_jsonl
 
 
 def make_cfg(model_dir, data_path, method, out, **extra):
@@ -32,47 +31,6 @@ def make_cfg(model_dir, data_path, method, out, **extra):
     for section, values in extra.items():
         raw[section] = {**raw.get(section, {}), **values} if isinstance(values, dict) else values
     return from_dict(raw)
-
-
-@pytest.fixture
-def sft_data(tmp_path):
-    rows = [
-        {"prompt": [msg("user", f"say {i}")], "completion": [msg("assistant", f"ok {i}")]}
-        for i in range(8)
-    ]
-    return write_jsonl(tmp_path / "sft.jsonl", rows)
-
-
-@pytest.fixture
-def pref_data(tmp_path):
-    rows = [
-        {
-            "prompt": [msg("user", f"q{i}")],
-            "chosen": [msg("assistant", "good answer")],
-            "rejected": [msg("assistant", "bad")],
-        }
-        for i in range(8)
-    ]
-    return write_jsonl(tmp_path / "pref.jsonl", rows)
-
-
-@pytest.fixture
-def grpo_data(tmp_path):
-    rows = [{"prompt": [msg("user", f"{i}+1")], "answer": str(i + 1)} for i in range(8)]
-    return write_jsonl(tmp_path / "grpo.jsonl", rows)
-
-
-@pytest.fixture
-def kto_data(tmp_path):
-    rows = [
-        {
-            "prompt": [msg("user", f"q{i}")],
-            "completion": [msg("assistant", "yes" if i % 2 else "no")],
-            "label": bool(i % 2),
-        }
-        for i in range(8)
-    ]
-    return write_jsonl(tmp_path / "kto.jsonl", rows)
 
 
 GRPO_REWARDS = [

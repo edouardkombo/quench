@@ -71,7 +71,11 @@ def tiny_model_dir(arch, tmp_path_factory):
     tok = Tokenizer(models.WordLevel(VOCAB, unk_token="<unk>"))
     tok.pre_tokenizer = pre_tokenizers.Split(Regex("."), behavior="isolated")
     fast = PreTrainedTokenizerFast(
-        tokenizer_object=tok, pad_token="<pad>", eos_token="<eos>", unk_token="<unk>"
+        tokenizer_object=tok,
+        pad_token="<pad>",
+        eos_token="<eos>",
+        unk_token="<unk>",
+        model_input_names=["input_ids", "attention_mask"],
     )
     fast.chat_template = CHAT_TEMPLATE
     fast.save_pretrained(path)
@@ -86,3 +90,44 @@ def write_jsonl(path, rows):
 
 def msg(role, content):
     return {"role": role, "content": content}
+
+
+@pytest.fixture
+def sft_data(tmp_path):
+    rows = [
+        {"prompt": [msg("user", f"say {i}")], "completion": [msg("assistant", f"ok {i}")]}
+        for i in range(8)
+    ]
+    return write_jsonl(tmp_path / "sft.jsonl", rows)
+
+
+@pytest.fixture
+def pref_data(tmp_path):
+    rows = [
+        {
+            "prompt": [msg("user", f"q{i}")],
+            "chosen": [msg("assistant", "good answer")],
+            "rejected": [msg("assistant", "bad")],
+        }
+        for i in range(8)
+    ]
+    return write_jsonl(tmp_path / "pref.jsonl", rows)
+
+
+@pytest.fixture
+def grpo_data(tmp_path):
+    rows = [{"prompt": [msg("user", f"{i}+1")], "answer": str(i + 1)} for i in range(8)]
+    return write_jsonl(tmp_path / "grpo.jsonl", rows)
+
+
+@pytest.fixture
+def kto_data(tmp_path):
+    rows = [
+        {
+            "prompt": [msg("user", f"q{i}")],
+            "completion": [msg("assistant", "yes" if i % 2 else "no")],
+            "label": bool(i % 2),
+        }
+        for i in range(8)
+    ]
+    return write_jsonl(tmp_path / "kto.jsonl", rows)

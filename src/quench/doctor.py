@@ -24,7 +24,7 @@ def _torch_findings() -> list[Finding]:
     try:
         import torch
     except ImportError as exc:
-        return [Finding("error", f"torch cannot be imported: {exc}")]
+        return [Finding("warn", f"torch unavailable ({exc}); plan, audit and rewards still work")]
     out = [Finding("info", f"torch {torch.__version__}")]
     if torch.cuda.is_available():
         props = torch.cuda.get_device_properties(0)
@@ -42,7 +42,11 @@ def inspect_environment() -> list[Finding]:
     for pkg in ("transformers", "trl", "peft", "datasets"):
         v = _version(pkg)
         out.append(
-            Finding("info", f"{pkg} {v}") if v else Finding("error", f"{pkg} is not installed")
+            Finding("info", f"{pkg} {v}")
+            if v
+            else Finding(
+                "warn", f"{pkg} is not installed (needed for training: pip install -e '.[train]')"
+            )
         )
     trl = _version("trl")
     if trl and trl != TESTED_TRL:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from collections.abc import Sequence
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from quench import __version__, rewards
 from quench.config import RunConfig, load_config, to_dict
-from quench.errors import ConfigError, PlanError, QuenchError
+from quench.errors import ConfigError, PlanError, QuenchError, SetupError
 
 
 def _with_config(
@@ -59,6 +60,20 @@ def _parser() -> argparse.ArgumentParser:
     return p
 
 
+def _require_training_stack() -> None:
+    missing = [
+        pkg
+        for pkg in ("torch", "transformers", "datasets", "peft", "trl")
+        if importlib.util.find_spec(pkg) is None
+    ]
+    if missing:
+        raise SetupError(
+            f"this command needs {', '.join(missing)}. Install the training stack with: "
+            'pip install -e ".[train]"  (CPU-only PyTorch is much smaller: '
+            "pip install torch --index-url https://download.pytorch.org/whl/cpu)"
+        )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
@@ -85,12 +100,17 @@ def _audit(cfg: RunConfig, answer: str = "42") -> int:
     return 1 if any(r.flagged for r in rows) else 0
 
 
-def _check(cfg: RunConfig, rows: int, with_data: bool) -> int:
+def _validate_trainer_arguments(cfg: RunConfig) -> None:
     from quench.train import builder, precision
 
     rewards.build_all(cfg.rewards)
     config_cls, _ = builder._config_class(cfg.method)
     builder.training_arguments(cfg, precision.resolve(cfg.model.precision), config_cls)
+
+
+def _check(cfg: RunConfig, rows: int, with_data: bool) -> int:
+    _require_training_stack()
+    _validate_trainer_arguments(cfg)
     print(json.dumps(to_dict(cfg), indent=2))
     if with_data:
         from quench.data import preview
@@ -103,6 +123,7 @@ def _check(cfg: RunConfig, rows: int, with_data: bool) -> int:
 def _probe(args: argparse.Namespace, cfg: RunConfig) -> int:
     if cfg.method != "grpo":
         raise ConfigError("probe measures group-relative learning signal, so it needs method: grpo")
+    _require_training_stack()
     from quench.analysis import learnability
     from quench.analysis.sampler import hf_sampler
     from quench.data import load_splits
@@ -121,14 +142,13 @@ def _probe(args: argparse.Namespace, cfg: RunConfig) -> int:
 
 def _preflight(args: argparse.Namespace, cfg: RunConfig) -> int:
     code = 0
-    from quench.train import builder, precision
-
     print("== check ==")
-
-    rewards.build_all(cfg.rewards)
-    config_cls, _ = builder._config_class(cfg.method)
-    builder.training_arguments(cfg, precision.resolve(cfg.model.precision), config_cls)
-    print("config and trainer arguments are valid")
+    try:
+        _require_training_stack()
+        _validate_trainer_arguments(cfg)
+        print("config and trainer arguments are valid")
+    except SetupError as exc:
+        print(f"skipped trainer-argument check: {exc}")
     if cfg.method == "grpo":
         print("\n== reward audit ==")
         code |= _audit(cfg)
@@ -149,7 +169,7 @@ def _dispatch(args: argparse.Namespace) -> int:
             print(f"[{f.level:5}] {f.message}")
         return 1 if doctor.has_errors(findings) else 0
     if args.command == "datasets":
-        from quench.data import available
+        from quench.data.registry import available
 
         for spec in available():
             print(f"{spec.name:<14}{spec.task:<12}{spec.hf_id:<52}{spec.description}")
@@ -170,6 +190,7 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "check":
         return _check(cfg, args.rows, not args.no_data)
 
+    _require_training_stack()
     from quench.train import run
 
     out = run(cfg)
